@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/tq.gif" alt="TradeQuest Demo" width="100%">
+</p>
+
 # TradeQuest
 
 ### A Java-Based Stock Market Paper Trading Simulator
