@@ -1,14 +1,10 @@
 package controller;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
-
-@Controller
+// A placeholder for a future web version. It used Spring, which this project does not
+// include, and that stopped "javac *.java" from working.
 public class MarketController {
 
-    @GetMapping("/market")
-    @ResponseBody
-    public String getMarket(){
+    public String getMarket() {
         return "Market Data";
     }
 }

@@ -174,11 +174,11 @@ public class SplashScreen extends JWindow {
     // ─────────────────────────────────────────────────────────
     private class MatrixPanel extends JPanel {
 
-        private static final Color BG_COLOR     = new Color(0, 0, 0);
-        private static final Color GREEN_BRIGHT = new Color(0, 255, 70);
-        private static final Color GREEN_MID    = new Color(0, 200, 50);
+        private static final Color BG_COLOR     = MainFrame.BG_DARK;
+        private static final Color GREEN_BRIGHT = MainFrame.ACCENT_GREEN;
+        private static final Color GREEN_MID    = MainFrame.TEXT_PRIMARY;
         private static final Color GREEN_DARK   = new Color(0, 100, 20);
-        private static final Color GREEN_FADE   = new Color(0, 40, 10);
+        private static final Color GREEN_FADE   = new Color(0x15231F);
 
         private Font matrixFont;
         private Font titleFont;
@@ -188,9 +188,9 @@ public class SplashScreen extends JWindow {
         public MatrixPanel() {
             setBackground(BG_COLOR);
             matrixFont   = new Font("Monospaced", Font.PLAIN, FONT_SIZE);
-            titleFont    = new Font("Segoe UI",   Font.BOLD,  72);
-            subtitleFont = new Font("Segoe UI",   Font.PLAIN, 18);
-            progressFont = new Font("Segoe UI",   Font.PLAIN, 12);
+            titleFont    = MainFrame.font(Font.BOLD, 72);
+            subtitleFont = MainFrame.font(Font.PLAIN, 20);
+            progressFont = MainFrame.font(Font.PLAIN, 14);
         }
 
         @Override
@@ -321,7 +321,7 @@ public class SplashScreen extends JWindow {
 
                 // Progress text
                 g2.setFont(progressFont);
-                g2.setColor(GREEN_DARK);
+                g2.setColor(MainFrame.TEXT_MUTED);
                 String pText = "Loading market data...  "
                         + (int)(progressValue * 100) + "%";
                 FontMetrics fm = g2.getFontMetrics();
