@@ -1,9 +1,7 @@
 package ui;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -57,44 +55,19 @@ public class TradeLogPanel extends JPanel {
         left.setOpaque(false);
         left.setLayout(new BoxLayout(left, BoxLayout.Y_AXIS));
 
-        JLabel title = new JLabel("[ TRADE LOG ]");
-        title.setFont(new Font("Monospaced", Font.BOLD, 15));
-        title.setForeground(MainFrame.ACCENT_GREEN);
+        JLabel title = new JLabel("Trade log");
+        title.setFont(MainFrame.font(Font.BOLD, 18));
+        title.setForeground(MainFrame.TEXT_PRIMARY);
 
-        JLabel subtitle = new JLabel("// complete history of all executed trades");
-        subtitle.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        JLabel subtitle = new JLabel("Every trade you have made");
+        subtitle.setFont(MainFrame.font(Font.PLAIN, 13));
         subtitle.setForeground(MainFrame.TEXT_MUTED);
 
         left.add(title);
         left.add(subtitle);
 
         // Export button
-        JButton exportBtn = new JButton("EXPORT CSV") {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g;
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                                    RenderingHints.VALUE_ANTIALIAS_ON);
-                if (getModel().isPressed())
-                    g2.setColor(MainFrame.ACCENT_GREEN.darker());
-                else if (getModel().isRollover())
-                    g2.setColor(MainFrame.ACCENT_GREEN.brighter());
-                else
-                    g2.setColor(MainFrame.ACCENT_GREEN_DIM);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                g2.setFont(new Font("Monospaced", Font.BOLD, 12));
-                g2.setColor(Color.BLACK);
-                FontMetrics fm = g2.getFontMetrics();
-                g2.drawString(getText(),
-                    (getWidth()  - fm.stringWidth(getText())) / 2,
-                    (getHeight() + fm.getAscent() - fm.getDescent()) / 2);
-            }
-        };
-        exportBtn.setContentAreaFilled(false);
-        exportBtn.setBorderPainted(false);
-        exportBtn.setFocusPainted(false);
-        exportBtn.setPreferredSize(new Dimension(130, 34));
-        exportBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        JButton exportBtn = MainFrame.button("Export CSV", MainFrame.ACCENT_GREEN, 130);
         exportBtn.addActionListener(e -> exportToCsv());
 
         bar.add(left,      BorderLayout.WEST);
@@ -107,33 +80,15 @@ public class TradeLogPanel extends JPanel {
     // ─────────────────────────────────────────────────────────
     private JScrollPane buildTable() {
         String[] columns = {
-            "Timestamp", "Type", "Symbol",
-            "Price (Rs.)", "Qty", "Value (Rs.)", "Cash After (Rs.)"
+            "Time", "Type", "Symbol",
+            "Price (Rs.)", "Quantity", "Value (Rs.)", "Cash after (Rs.)"
         };
         tableModel = new DefaultTableModel(columns, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
 
         table = new JTable(tableModel);
-        table.setBackground(MainFrame.BG_CARD);
-        table.setForeground(MainFrame.TEXT_PRIMARY);
-        table.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        table.setRowHeight(36);
-        table.setShowVerticalLines(false);
-        table.setGridColor(MainFrame.BORDER);
-        table.setSelectionBackground(new Color(0, 255, 70, 40));
-        table.setSelectionForeground(MainFrame.ACCENT_GREEN);
-        table.setFillsViewportHeight(true);
-        table.setIntercellSpacing(new Dimension(0, 1));
-
-        // Header
-        JTableHeader header = table.getTableHeader();
-        header.setBackground(MainFrame.BG_PANEL);
-        header.setForeground(MainFrame.TEXT_MUTED);
-        header.setFont(new Font("Monospaced", Font.BOLD, 12));
-        header.setPreferredSize(new Dimension(0, 36));
-        header.setBorder(BorderFactory.createMatteBorder(
-                0, 0, 1, 0, MainFrame.BORDER));
+        MainFrame.styleTable(table, 42, 3);
 
         // Column widths
         table.getColumnModel().getColumn(0).setPreferredWidth(160);
@@ -145,16 +100,15 @@ public class TradeLogPanel extends JPanel {
         table.getColumnModel().getColumn(6).setPreferredWidth(140);
 
         // Type renderer — BUY green, SELL red
-        DefaultTableCellRenderer typeRenderer = new DefaultTableCellRenderer() {
+        MainFrame.Cell typeRenderer = new MainFrame.Cell(SwingConstants.LEFT) {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean sel,
                     boolean foc, int row, int col) {
                 super.getTableCellRendererComponent(
                         t, val, sel, foc, row, col);
-                setHorizontalAlignment(SwingConstants.CENTER);
-                setBackground(MainFrame.BG_CARD);
-                setFont(new Font("Monospaced", Font.BOLD, 12));
+                setHorizontalAlignment(SwingConstants.LEFT);
+                setFont(MainFrame.font(Font.BOLD, 13));
                 String text = val == null ? "" : val.toString();
                 if (text.equals("BUY"))       setForeground(MainFrame.ACCENT_GREEN);
                 else if (text.equals("SELL")) setForeground(MainFrame.ACCENT_RED);
@@ -164,7 +118,7 @@ public class TradeLogPanel extends JPanel {
         };
 
         // Right-align number renderer
-        DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer() {
+        MainFrame.Cell rightRenderer = new MainFrame.Cell(SwingConstants.LEFT) {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean sel,
@@ -172,24 +126,22 @@ public class TradeLogPanel extends JPanel {
                 super.getTableCellRendererComponent(
                         t, val, sel, foc, row, col);
                 setHorizontalAlignment(SwingConstants.RIGHT);
-                setBackground(MainFrame.BG_CARD);
                 setForeground(MainFrame.TEXT_PRIMARY);
-                setFont(new Font("Monospaced", Font.PLAIN, 12));
+                setFont(MainFrame.font(Font.PLAIN, 13));
                 return this;
             }
         };
 
         // Timestamp renderer — muted color
-        DefaultTableCellRenderer timeRenderer = new DefaultTableCellRenderer() {
+        MainFrame.Cell timeRenderer = new MainFrame.Cell(SwingConstants.LEFT) {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean sel,
                     boolean foc, int row, int col) {
                 super.getTableCellRendererComponent(
                         t, val, sel, foc, row, col);
-                setBackground(MainFrame.BG_CARD);
                 setForeground(MainFrame.TEXT_MUTED);
-                setFont(new Font("Monospaced", Font.PLAIN, 12));
+                setFont(MainFrame.font(Font.PLAIN, 13));
                 return this;
             }
         };
@@ -201,11 +153,7 @@ public class TradeLogPanel extends JPanel {
         table.getColumnModel().getColumn(5).setCellRenderer(rightRenderer);
         table.getColumnModel().getColumn(6).setCellRenderer(rightRenderer);
 
-        JScrollPane scroll = new JScrollPane(table);
-        scroll.setBackground(MainFrame.BG_DARK);
-        scroll.getViewport().setBackground(MainFrame.BG_CARD);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        return scroll;
+        return MainFrame.scroll(table);
     }
 
     // ─────────────────────────────────────────────────────────
@@ -219,19 +167,19 @@ public class TradeLogPanel extends JPanel {
             BorderFactory.createEmptyBorder(12, 20, 12, 20)
         ));
 
-        totalTradesLabel = buildStatCard("Total Trades", "0",       MainFrame.ACCENT_GREEN);
+        totalTradesLabel = buildStatCard("Trades", "0",             MainFrame.TEXT_PRIMARY);
         buyCountLabel    = buildStatCard("Buys",         "0",       MainFrame.ACCENT_GREEN);
         sellCountLabel   = buildStatCard("Sells",        "0",       MainFrame.ACCENT_RED);
-        volumeLabel      = buildStatCard("Total Volume", "Rs.0.00", MainFrame.TEXT_PRIMARY);
-        bestTradeLabel   = buildStatCard("Best Trade",   "—",       MainFrame.ACCENT_GREEN);
-        worstTradeLabel  = buildStatCard("Worst Trade",  "—",       MainFrame.ACCENT_RED);
+        volumeLabel      = buildStatCard("Total traded", "Rs.0.00", MainFrame.TEXT_PRIMARY);
+        bestTradeLabel   = buildStatCard("Biggest sale",   "None yet", MainFrame.TEXT_PRIMARY);
+        worstTradeLabel  = buildStatCard("Smallest sale",  "None yet", MainFrame.TEXT_PRIMARY);
 
-        bar.add(totalTradesLabel);
-        bar.add(buyCountLabel);
-        bar.add(sellCountLabel);
-        bar.add(volumeLabel);
-        bar.add(bestTradeLabel);
-        bar.add(worstTradeLabel);
+        bar.add(totalTradesLabel.getParent());
+        bar.add(buyCountLabel.getParent());
+        bar.add(sellCountLabel.getParent());
+        bar.add(volumeLabel.getParent());
+        bar.add(bestTradeLabel.getParent());
+        bar.add(worstTradeLabel.getParent());
         return bar;
     }
 
@@ -241,11 +189,11 @@ public class TradeLogPanel extends JPanel {
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
 
         JLabel t = new JLabel(title);
-        t.setFont(new Font("Monospaced", Font.PLAIN, 10));
+        t.setFont(MainFrame.font(Font.PLAIN, 13));
         t.setForeground(MainFrame.TEXT_MUTED);
 
         JLabel v = new JLabel(value);
-        v.setFont(new Font("Monospaced", Font.BOLD, 14));
+        v.setFont(MainFrame.font(Font.BOLD, 15));
         v.setForeground(valueColor);
 
         card.add(t);
@@ -286,11 +234,11 @@ public class TradeLogPanel extends JPanel {
         TradeLog worst = tradeService.getWorstTrade();
 
         bestTradeLabel.setText(best != null
-                ? best.getSymbol() + " Rs." + best.getFormattedValue()
-                : "—");
+                ? best.getSymbol() + String.format(" %,.0f", best.getValue())
+                : "None yet");
         worstTradeLabel.setText(worst != null
-                ? worst.getSymbol() + " Rs." + worst.getFormattedValue()
-                : "—");
+                ? worst.getSymbol() + String.format(" %,.0f", worst.getValue())
+                : "None yet");
     }
 
     // ─────────────────────────────────────────────────────────
@@ -338,12 +286,12 @@ public class TradeLogPanel extends JPanel {
 
             TradeLog best = tradeService.getBestTrade();
             if (best != null)
-                writer.println("Best Trade," + best.getSymbol()
+                writer.println("Biggest sale," + best.getSymbol()
                         + " Rs." + best.getFormattedValue());
 
             TradeLog worst = tradeService.getWorstTrade();
             if (worst != null)
-                writer.println("Worst Trade," + worst.getSymbol()
+                writer.println("Smallest sale," + worst.getSymbol()
                         + " Rs." + worst.getFormattedValue());
 
             // Success message

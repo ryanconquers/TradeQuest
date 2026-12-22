@@ -118,11 +118,15 @@ public class PriceService {
     // Last known prices cache
     private Map<String, Double> lastKnownPrices = new HashMap<>(FALLBACK);
 
+    // How many prices came from Yahoo Finance in the last update
+    private volatile int liveCount = 0;
+
     // ─────────────────────────────────────────────────────────
     //  Fetch all prices
     // ─────────────────────────────────────────────────────────
     public Map<String, Double> fetchPrices() {
         Map<String, Double> result = new HashMap<>();
+        int live = 0;
 
         for (Map.Entry<String, String> entry : YAHOO_TO_DISPLAY.entrySet()) {
             String yahoo   = entry.getKey();
@@ -131,6 +135,7 @@ public class PriceService {
                 double price = fetchSinglePrice(yahoo);
                 result.put(display, price);
                 lastKnownPrices.put(display, price);
+                live++;
             } catch (Exception e) {
                 result.put(display,
                         lastKnownPrices.getOrDefault(display,
@@ -139,6 +144,7 @@ public class PriceService {
             }
         }
 
+        liveCount = live;
         return result;
     }
 
@@ -194,6 +200,10 @@ public class PriceService {
     // ─────────────────────────────────────────────────────────
     //  Public getters
     // ─────────────────────────────────────────────────────────
+    public int getLiveCount() {
+        return liveCount;
+    }
+
     public Map<String, Double> getLastKnownPrices() {
         return lastKnownPrices;
     }

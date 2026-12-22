@@ -2,8 +2,6 @@ package ui;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.JTableHeader;
 import javax.swing.table.TableRowSorter;
 import java.awt.*;
 import java.awt.event.*;
@@ -33,8 +31,9 @@ public class MarketPanel extends JPanel {
     private double[] changes;
 
     // Search + filter state
+    private static final String ALL = "All sectors";
     private String searchText     = "";
-    private String selectedSector = "All";
+    private String selectedSector = ALL;
 
     // UI
     private JLabel cashDisplay;
@@ -92,14 +91,14 @@ public class MarketPanel extends JPanel {
         left.setOpaque(false);
         left.setLayout(new BoxLayout(left, BoxLayout.Y_AXIS));
 
-        // ✅ UPDATED — monospaced, green, no emoji
-        JLabel title = new JLabel("[ LIVE MARKET ]  //  Nifty 50");
-        title.setFont(new Font("Monospaced", Font.BOLD, 15));
-        title.setForeground(MainFrame.ACCENT_GREEN);
+      
+        JLabel title = new JLabel("Nifty 50");
+        title.setFont(MainFrame.font(Font.BOLD, 18));
+        title.setForeground(MainFrame.TEXT_PRIMARY);
 
         cashDisplay = new JLabel("Cash: Rs." + String.format("%,.2f", user.getCash()));
-        cashDisplay.setFont(new Font("Monospaced", Font.PLAIN, 11));
-        cashDisplay.setForeground(MainFrame.ACCENT_GREEN_DIM);
+        cashDisplay.setFont(MainFrame.font(Font.PLAIN, 13));
+        cashDisplay.setForeground(MainFrame.TEXT_MUTED);
 
         left.add(title);
         left.add(cashDisplay);
@@ -110,8 +109,8 @@ public class MarketPanel extends JPanel {
 
         // Search field
         searchField = new JTextField(14);
-        searchField.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        searchField.setBackground(MainFrame.BG_CARD);
+        searchField.setFont(MainFrame.font(Font.PLAIN, 13));
+        searchField.setBackground(MainFrame.BG_FIELD);
         searchField.setForeground(MainFrame.TEXT_PRIMARY);
         searchField.setCaretColor(MainFrame.ACCENT_GREEN);
         searchField.setBorder(BorderFactory.createCompoundBorder(
@@ -119,23 +118,23 @@ public class MarketPanel extends JPanel {
             BorderFactory.createEmptyBorder(6, 10, 6, 10)
         ));
 
-        searchField.setText("Search stocks...");
+        searchField.setText("Search stocks");
         searchField.setForeground(MainFrame.TEXT_MUTED);
         searchField.addFocusListener(new FocusAdapter() {
             @Override public void focusGained(FocusEvent e) {
-                if (searchField.getText().equals("Search stocks...")) {
+                if (searchField.getText().equals("Search stocks")) {
                     searchField.setText("");
                     searchField.setForeground(MainFrame.TEXT_PRIMARY);
                 }
                 searchField.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(
-                            new Color(0, 255, 70, 120), 1, true),
+                            MainFrame.ACCENT_GREEN, 1, true),
                     BorderFactory.createEmptyBorder(6, 10, 6, 10)
                 ));
             }
             @Override public void focusLost(FocusEvent e) {
                 if (searchField.getText().isEmpty()) {
-                    searchField.setText("Search stocks...");
+                    searchField.setText("Search stocks");
                     searchField.setForeground(MainFrame.TEXT_MUTED);
                 }
                 searchField.setBorder(BorderFactory.createCompoundBorder(
@@ -154,13 +153,14 @@ public class MarketPanel extends JPanel {
 
         // Sector filter dropdown
         String[] sectorOptions = {
-            "All", "Financial", "IT", "Energy", "Consumer", "Auto", "Pharma"
+            ALL, "Financial", "IT", "Energy", "Consumer", "Auto", "Pharma"
         };
         sectorCombo = new JComboBox<>(sectorOptions);
-        sectorCombo.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        sectorCombo.setBackground(MainFrame.BG_CARD);
+        sectorCombo.setFont(MainFrame.font(Font.PLAIN, 13));
+        sectorCombo.setBackground(MainFrame.BG_FIELD);
         sectorCombo.setForeground(MainFrame.TEXT_PRIMARY);
-        sectorCombo.setPreferredSize(new Dimension(130, 34));
+        MainFrame.styleCombo(sectorCombo);
+        sectorCombo.setPreferredSize(new Dimension(140, 38));
         sectorCombo.setBorder(BorderFactory.createLineBorder(MainFrame.BORDER, 1));
 
         sectorCombo.setRenderer(new DefaultListCellRenderer() {
@@ -170,8 +170,8 @@ public class MarketPanel extends JPanel {
                     boolean isSelected, boolean cellHasFocus) {
                 super.getListCellRendererComponent(
                         list, value, index, isSelected, cellHasFocus);
-                setBackground(isSelected ? new Color(13, 18, 13) : MainFrame.BG_CARD);
-                setForeground(isSelected ? MainFrame.ACCENT_GREEN : MainFrame.TEXT_PRIMARY);
+                setBackground(isSelected ? MainFrame.SELECTION : MainFrame.BG_FIELD);
+                setForeground(MainFrame.TEXT_PRIMARY);
                 setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
                 return this;
             }
@@ -202,30 +202,9 @@ public class MarketPanel extends JPanel {
         populateTable();
 
         table = new JTable(tableModel);
-        table.setBackground(MainFrame.BG_CARD);
-        table.setForeground(MainFrame.TEXT_PRIMARY);
-        table.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        table.setRowHeight(36);
-        table.setShowVerticalLines(false);
-        table.setGridColor(MainFrame.BORDER);
-        // ✅ UPDATED — green selection
-        table.setSelectionBackground(new Color(0, 255, 70, 40));
-        table.setSelectionForeground(MainFrame.ACCENT_GREEN);
-        table.setFillsViewportHeight(true);
-        table.setIntercellSpacing(new Dimension(0, 1));
-        table.setAutoCreateRowSorter(false);
-
+        MainFrame.styleTable(table, 42, 2);
         sorter = new TableRowSorter<>(tableModel);
         table.setRowSorter(sorter);
-
-        // Header ✅ UPDATED — monospaced
-        JTableHeader header = table.getTableHeader();
-        header.setBackground(MainFrame.BG_PANEL);
-        header.setForeground(MainFrame.TEXT_MUTED);
-        header.setFont(new Font("Monospaced", Font.BOLD, 12));
-        header.setPreferredSize(new Dimension(0, 36));
-        header.setBorder(BorderFactory.createMatteBorder(
-                0, 0, 1, 0, MainFrame.BORDER));
 
         // Column widths
         table.getColumnModel().getColumn(0).setPreferredWidth(130);
@@ -234,24 +213,21 @@ public class MarketPanel extends JPanel {
         table.getColumnModel().getColumn(3).setPreferredWidth(110);
         table.getColumnModel().getColumn(4).setPreferredWidth(90);
 
-        // Sector badge renderer ✅ updated colors to match green theme
-        DefaultTableCellRenderer sectorRenderer = new DefaultTableCellRenderer() {
+        // Sector badge renderer
+        MainFrame.Cell sectorRenderer = new MainFrame.Cell(SwingConstants.LEFT) {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean sel,
                     boolean foc, int row, int col) {
                 super.getTableCellRendererComponent(
                         t, val, sel, foc, row, col);
-                setBackground(MainFrame.BG_CARD);
-                String text = val == null ? "" : val.toString();
-                setForeground(getSectorColor(text));
-                setFont(new Font("Monospaced", Font.BOLD, 11));
+                setForeground(MainFrame.TEXT_MUTED);
                 return this;
             }
         };
 
         // Change renderer
-        DefaultTableCellRenderer changeRenderer = new DefaultTableCellRenderer() {
+        MainFrame.Cell changeRenderer = new MainFrame.Cell(SwingConstants.LEFT) {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean sel,
@@ -259,8 +235,7 @@ public class MarketPanel extends JPanel {
                 super.getTableCellRendererComponent(
                         t, val, sel, foc, row, col);
                 setHorizontalAlignment(SwingConstants.RIGHT);
-                setBackground(MainFrame.BG_CARD);
-                setFont(new Font("Monospaced", Font.PLAIN, 13));
+                setFont(MainFrame.font(Font.PLAIN, 14));
                 String text = val == null ? "" : val.toString();
                 if (text.startsWith("+"))      setForeground(MainFrame.ACCENT_GREEN);
                 else if (text.startsWith("-")) setForeground(MainFrame.ACCENT_RED);
@@ -270,7 +245,7 @@ public class MarketPanel extends JPanel {
         };
 
         // Right-align price
-        DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer() {
+        MainFrame.Cell rightRenderer = new MainFrame.Cell(SwingConstants.LEFT) {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean sel,
@@ -278,9 +253,8 @@ public class MarketPanel extends JPanel {
                 super.getTableCellRendererComponent(
                         t, val, sel, foc, row, col);
                 setHorizontalAlignment(SwingConstants.RIGHT);
-                setBackground(MainFrame.BG_CARD);
                 setForeground(MainFrame.TEXT_PRIMARY);
-                setFont(new Font("Monospaced", Font.PLAIN, 13));
+                setFont(MainFrame.font(Font.PLAIN, 14));
                 return this;
             }
         };
@@ -290,26 +264,7 @@ public class MarketPanel extends JPanel {
         table.getColumnModel().getColumn(3).setCellRenderer(changeRenderer);
         table.getColumnModel().getColumn(4).setCellRenderer(changeRenderer);
 
-        JScrollPane scroll = new JScrollPane(table);
-        scroll.setBackground(MainFrame.BG_DARK);
-        scroll.getViewport().setBackground(MainFrame.BG_CARD);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        return scroll;
-    }
-
-    // ─────────────────────────────────────────────────────────
-    //  Sector colors ✅ updated to green-tinted palette
-    // ─────────────────────────────────────────────────────────
-    private Color getSectorColor(String sector) {
-        switch (sector) {
-            case "Financial": return new Color(0,  220, 180);
-            case "IT":        return new Color(180, 255, 100);
-            case "Energy":    return new Color(255, 200,  0);
-            case "Consumer":  return new Color(0,   255, 70);
-            case "Auto":      return new Color(255, 120, 80);
-            case "Pharma":    return new Color(100, 220, 255);
-            default:          return MainFrame.TEXT_MUTED;
-        }
+        return MainFrame.scroll(table);
     }
 
     // ─────────────────────────────────────────────────────────
@@ -353,7 +308,7 @@ public class MarketPanel extends JPanel {
     // ─────────────────────────────────────────────────────────
     private void applyFilter() {
         String text = searchField.getText();
-        if (text.equals("Search stocks...")) text = "";
+        if (text.equals("Search stocks")) text = "";
         searchText = text.toUpperCase().trim();
 
         RowFilter<DefaultTableModel, Object> filter =
@@ -365,7 +320,7 @@ public class MarketPanel extends JPanel {
                 String sector = entry.getStringValue(1);
                 boolean matchSearch = searchText.isEmpty()
                         || symbol.contains(searchText);
-                boolean matchSector = selectedSector.equals("All")
+                boolean matchSector = selectedSector.equals(ALL)
                         || sector.equals(selectedSector);
                 return matchSearch && matchSector;
             }
@@ -383,18 +338,18 @@ public class MarketPanel extends JPanel {
         bar.setBorder(BorderFactory.createMatteBorder(
                 1, 0, 0, 0, MainFrame.BORDER));
 
-        JLabel qtyLabel = new JLabel("Qty:");
+        JLabel qtyLabel = new JLabel("Quantity");
         qtyLabel.setForeground(MainFrame.TEXT_MUTED);
-        qtyLabel.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        qtyLabel.setFont(MainFrame.font(Font.PLAIN, 14));
 
         JSpinner qtySpinner = new JSpinner(
                 new SpinnerNumberModel(1, 1, 10000, 1));
-        qtySpinner.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        qtySpinner.setPreferredSize(new Dimension(80, 34));
+        qtySpinner.setFont(MainFrame.font(Font.PLAIN, 14));
+        qtySpinner.setPreferredSize(new Dimension(90, 38));
         styleSpinner(qtySpinner);
 
-        JButton buyBtn  = buildButton("BUY",  MainFrame.ACCENT_GREEN);
-        JButton sellBtn = buildButton("SELL", MainFrame.ACCENT_RED);
+        JButton buyBtn  = MainFrame.button("Buy",  MainFrame.ACCENT_GREEN, 110);
+        JButton sellBtn = MainFrame.button("Sell", MainFrame.ACCENT_RED, 110);
 
         buyBtn.addActionListener(e ->
                 executeTrade(true,  (int) qtySpinner.getValue()));
@@ -408,43 +363,25 @@ public class MarketPanel extends JPanel {
         return bar;
     }
 
-    private JButton buildButton(String text, Color color) {
-        JButton btn = new JButton(text) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g;
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                                    RenderingHints.VALUE_ANTIALIAS_ON);
-                if (getModel().isPressed())
-                    g2.setColor(color.darker());
-                else if (getModel().isRollover())
-                    g2.setColor(color.brighter());
-                else
-                    g2.setColor(color);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                g2.setFont(new Font("Monospaced", Font.BOLD, 13));
-                g2.setColor(Color.BLACK);
-                FontMetrics fm = g2.getFontMetrics();
-                g2.drawString(getText(),
-                    (getWidth()  - fm.stringWidth(getText())) / 2,
-                    (getHeight() + fm.getAscent() - fm.getDescent()) / 2);
-            }
-        };
-        btn.setContentAreaFilled(false);
-        btn.setBorderPainted(false);
-        btn.setFocusPainted(false);
-        btn.setPreferredSize(new Dimension(100, 34));
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return btn;
-    }
-
     private void styleSpinner(JSpinner spinner) {
         spinner.setBackground(MainFrame.BG_CARD);
         spinner.setForeground(MainFrame.TEXT_PRIMARY);
+        spinner.setUI(new javax.swing.plaf.basic.BasicSpinnerUI() {
+            @Override protected Component createNextButton()     { return arrow(super.createNextButton(), SwingConstants.NORTH, "Spinner.nextButton"); }
+            @Override protected Component createPreviousButton() { return arrow(super.createPreviousButton(), SwingConstants.SOUTH, "Spinner.previousButton"); }
+            private Component arrow(Component old, int direction, String name) {
+                JButton button = MainFrame.arrow(direction);
+                button.setName(name);
+                if (direction == SwingConstants.NORTH) installNextButtonListeners(button);
+                else installPreviousButtonListeners(button);
+                return button;
+            }
+        });
+        spinner.setBorder(BorderFactory.createLineBorder(MainFrame.BORDER));
         JComponent editor = spinner.getEditor();
         if (editor instanceof JSpinner.DefaultEditor) {
             JTextField tf = ((JSpinner.DefaultEditor) editor).getTextField();
-            tf.setBackground(MainFrame.BG_CARD);
+            tf.setBackground(MainFrame.BG_FIELD);
             tf.setForeground(MainFrame.TEXT_PRIMARY);
             tf.setCaretColor(MainFrame.ACCENT_GREEN);
             tf.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 6));

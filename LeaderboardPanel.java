@@ -1,9 +1,7 @@
 package ui;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,7 +18,7 @@ public class LeaderboardPanel extends JPanel {
     private Timer aiTimer;
     private Random random = new Random();
 
-    private static final double STARTING_CASH = 10000.0;
+    private final double startingCash; // everyone starts with the amount chosen on the login screen
 
     private LeaderboardEntry humanEntry;
     private List<LeaderboardEntry> aiTraders = new ArrayList<>();
@@ -33,6 +31,7 @@ public class LeaderboardPanel extends JPanel {
 
     public LeaderboardPanel(User user) {
         this.user = user;
+        this.startingCash = user.getCash();
 
         setLayout(new BorderLayout(0, 0));
         setBackground(MainFrame.BG_DARK);
@@ -50,17 +49,17 @@ public class LeaderboardPanel extends JPanel {
     //  Init entries
     // ─────────────────────────────────────────────────────────
     private void initEntries() {
-        humanEntry = new LeaderboardEntry(user.getName(), STARTING_CASH, true);
+        humanEntry = new LeaderboardEntry(user.getName(), startingCash, true);
 
-        aiTraders.add(new LeaderboardEntry("AlgoBot-X",   STARTING_CASH, false));
-        aiTraders.add(new LeaderboardEntry("QuantTrader", STARTING_CASH, false));
-        aiTraders.add(new LeaderboardEntry("MarketMaven", STARTING_CASH, false));
+        aiTraders.add(new LeaderboardEntry("AlgoBot-X",   startingCash, false));
+        aiTraders.add(new LeaderboardEntry("QuantTrader", startingCash, false));
+        aiTraders.add(new LeaderboardEntry("MarketMaven", startingCash, false));
 
-        aiCashValues = new double[]{STARTING_CASH, STARTING_CASH, STARTING_CASH};
+        aiCashValues = new double[]{startingCash, startingCash, startingCash};
     }
 
     // ─────────────────────────────────────────────────────────
-    //  Top bar — ✅ UPDATED: no emoji, monospaced, green
+    //  Top bar —
     // ─────────────────────────────────────────────────────────
     private JPanel buildTopBar() {
         JPanel bar = new JPanel(new BorderLayout());
@@ -70,12 +69,12 @@ public class LeaderboardPanel extends JPanel {
             BorderFactory.createEmptyBorder(12, 20, 12, 20)
         ));
 
-        JLabel title = new JLabel("[ LEADERBOARD ]");
-        title.setFont(new Font("Monospaced", Font.BOLD, 15));
-        title.setForeground(MainFrame.ACCENT_GREEN);
+        JLabel title = new JLabel("Leaderboard");
+        title.setFont(MainFrame.font(Font.BOLD, 18));
+        title.setForeground(MainFrame.TEXT_PRIMARY);
 
-        JLabel subtitle = new JLabel("// ranked by % return from starting capital");
-        subtitle.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        JLabel subtitle = new JLabel("You against three computer traders, ranked by total value");
+        subtitle.setFont(MainFrame.font(Font.PLAIN, 13));
         subtitle.setForeground(MainFrame.TEXT_MUTED);
 
         JPanel left = new JPanel();
@@ -92,30 +91,13 @@ public class LeaderboardPanel extends JPanel {
     //  Table
     // ─────────────────────────────────────────────────────────
     private JScrollPane buildTable() {
-        String[] columns = {"Rank", "Trader", "Total Value (Rs.)", "P&L (Rs.)", "Return %"};
+        String[] columns = {"Rank", "Trader", "Total value (Rs.)", "Profit or loss (Rs.)", "Return"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
 
         table = new JTable(tableModel);
-        table.setBackground(MainFrame.BG_CARD);
-        table.setForeground(MainFrame.TEXT_PRIMARY);
-        table.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        table.setRowHeight(44);
-        table.setShowVerticalLines(false);
-        table.setGridColor(MainFrame.BORDER);
-        table.setSelectionBackground(new Color(0, 255, 70, 40)); // ✅ green
-        table.setSelectionForeground(MainFrame.ACCENT_GREEN);
-        table.setFillsViewportHeight(true);
-        table.setIntercellSpacing(new Dimension(0, 1));
-
-        // Header ✅ monospaced
-        JTableHeader header = table.getTableHeader();
-        header.setBackground(MainFrame.BG_PANEL);
-        header.setForeground(MainFrame.TEXT_MUTED);
-        header.setFont(new Font("Monospaced", Font.BOLD, 12));
-        header.setPreferredSize(new Dimension(0, 36));
-        header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, MainFrame.BORDER));
+        MainFrame.styleTable(table, 44, 2);
 
         // Column widths
         table.getColumnModel().getColumn(0).setPreferredWidth(60);
@@ -124,54 +106,51 @@ public class LeaderboardPanel extends JPanel {
         table.getColumnModel().getColumn(3).setPreferredWidth(140);
         table.getColumnModel().getColumn(4).setPreferredWidth(100);
 
-        // Rank renderer ✅ no medals
-        DefaultTableCellRenderer rankRenderer = new DefaultTableCellRenderer() {
+        // Rank renderer
+        MainFrame.Cell rankRenderer = new MainFrame.Cell(SwingConstants.LEFT) {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean sel, boolean foc, int row, int col) {
                 super.getTableCellRendererComponent(t, val, sel, foc, row, col);
-                setHorizontalAlignment(SwingConstants.CENTER);
-                setBackground(MainFrame.BG_CARD);
-                setFont(new Font("Monospaced", Font.BOLD, 13));
+                setHorizontalAlignment(SwingConstants.LEFT);
+                setFont(MainFrame.font(Font.BOLD, 14));
                 String text = val == null ? "" : val.toString();
                 switch (text) {
-                    case "1": setText("#1"); setForeground(MainFrame.ACCENT_GREEN); break;
-                    case "2": setText("#2"); setForeground(MainFrame.ACCENT_GREEN_DIM); break;
-                    case "3": setText("#3"); setForeground(new Color(0, 150, 40)); break;
-                    default:  setText("#" + text); setForeground(MainFrame.TEXT_MUTED);
+                    case "1": setText("1"); setForeground(MainFrame.ACCENT_GREEN); break;
+                    case "2": setText("2"); setForeground(MainFrame.TEXT_PRIMARY); break;
+                    case "3": setText("3"); setForeground(MainFrame.TEXT_PRIMARY); break;
+                    default:  setText(text); setForeground(MainFrame.TEXT_MUTED);
                 }
                 return this;
             }
         };
 
-        // Name renderer ✅ >> instead of star
-        DefaultTableCellRenderer nameRenderer = new DefaultTableCellRenderer() {
+        // Name renderer
+        MainFrame.Cell nameRenderer = new MainFrame.Cell(SwingConstants.LEFT) {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean sel, boolean foc, int row, int col) {
                 super.getTableCellRendererComponent(t, val, sel, foc, row, col);
-                setBackground(MainFrame.BG_CARD);
                 String text = val == null ? "" : val.toString();
-                if (text.startsWith(">>")) {
+                if (text.endsWith(" (you)")) {
                     setForeground(MainFrame.ACCENT_GREEN);
-                    setFont(new Font("Monospaced", Font.BOLD, 13));
+                    setFont(MainFrame.font(Font.BOLD, 14));
                 } else {
                     setForeground(MainFrame.TEXT_PRIMARY);
-                    setFont(new Font("Monospaced", Font.PLAIN, 13));
+                    setFont(MainFrame.font(Font.PLAIN, 14));
                 }
                 return this;
             }
         };
 
         // P&L renderer
-        DefaultTableCellRenderer pnlRenderer = new DefaultTableCellRenderer() {
+        MainFrame.Cell pnlRenderer = new MainFrame.Cell(SwingConstants.LEFT) {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean sel, boolean foc, int row, int col) {
                 super.getTableCellRendererComponent(t, val, sel, foc, row, col);
                 setHorizontalAlignment(SwingConstants.RIGHT);
-                setBackground(MainFrame.BG_CARD);
-                setFont(new Font("Monospaced", Font.PLAIN, 13));
+                setFont(MainFrame.font(Font.PLAIN, 14));
                 String text = val == null ? "" : val.toString();
                 if (text.startsWith("+")) setForeground(MainFrame.ACCENT_GREEN);
                 else if (text.startsWith("-")) setForeground(MainFrame.ACCENT_RED);
@@ -181,15 +160,14 @@ public class LeaderboardPanel extends JPanel {
         };
 
         // Value renderer
-        DefaultTableCellRenderer valueRenderer = new DefaultTableCellRenderer() {
+        MainFrame.Cell valueRenderer = new MainFrame.Cell(SwingConstants.LEFT) {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean sel, boolean foc, int row, int col) {
                 super.getTableCellRendererComponent(t, val, sel, foc, row, col);
                 setHorizontalAlignment(SwingConstants.RIGHT);
-                setBackground(MainFrame.BG_CARD);
                 setForeground(MainFrame.TEXT_PRIMARY);
-                setFont(new Font("Monospaced", Font.PLAIN, 13));
+                setFont(MainFrame.font(Font.PLAIN, 14));
                 return this;
             }
         };
@@ -200,11 +178,7 @@ public class LeaderboardPanel extends JPanel {
         table.getColumnModel().getColumn(3).setCellRenderer(pnlRenderer);
         table.getColumnModel().getColumn(4).setCellRenderer(pnlRenderer);
 
-        JScrollPane scroll = new JScrollPane(table);
-        scroll.setBackground(MainFrame.BG_DARK);
-        scroll.getViewport().setBackground(MainFrame.BG_CARD);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        return scroll;
+        return MainFrame.scroll(table);
     }
 
     // ─────────────────────────────────────────────────────────
@@ -218,13 +192,13 @@ public class LeaderboardPanel extends JPanel {
             BorderFactory.createEmptyBorder(14, 20, 14, 20)
         ));
 
-        rankLabel  = buildStatCard("Your Rank",   "#-",         MainFrame.ACCENT_GREEN);
-        scoreLabel = buildStatCard("Total Value", "Rs.10,000.00", MainFrame.TEXT_PRIMARY);
-        pnlLabel   = buildStatCard("Your Return", "0.00%",      MainFrame.TEXT_MUTED);
+        rankLabel  = buildStatCard("Your rank",   "-",         MainFrame.ACCENT_GREEN);
+        scoreLabel = buildStatCard("Total value", "Rs." + String.format("%,.2f", startingCash), MainFrame.TEXT_PRIMARY);
+        pnlLabel   = buildStatCard("Your return", "0.00%",      MainFrame.TEXT_MUTED);
 
-        bar.add(rankLabel);
-        bar.add(scoreLabel);
-        bar.add(pnlLabel);
+        bar.add(rankLabel.getParent());
+        bar.add(scoreLabel.getParent());
+        bar.add(pnlLabel.getParent());
         return bar;
     }
 
@@ -234,11 +208,11 @@ public class LeaderboardPanel extends JPanel {
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
 
         JLabel t = new JLabel(title);
-        t.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        t.setFont(MainFrame.font(Font.PLAIN, 13));
         t.setForeground(MainFrame.TEXT_MUTED);
 
         JLabel v = new JLabel(value);
-        v.setFont(new Font("Monospaced", Font.BOLD, 16));
+        v.setFont(MainFrame.font(Font.BOLD, 17));
         v.setForeground(valueColor);
 
         card.add(t);
@@ -256,7 +230,7 @@ public class LeaderboardPanel extends JPanel {
                 aiPortfolioValues[i] = Math.max(0, aiPortfolioValues[i] + drift);
 
                 if (random.nextInt(5) == 0) {
-                    double trade = (random.nextDouble() - 0.5) * 500;
+                    double trade = (random.nextDouble() - 0.5) * 0.05 * startingCash;
                     aiCashValues[i]     = Math.max(0, aiCashValues[i] + trade);
                     aiPortfolioValues[i] = Math.max(0, aiPortfolioValues[i] - trade);
                 }
@@ -279,7 +253,7 @@ public class LeaderboardPanel extends JPanel {
     }
 
     // ─────────────────────────────────────────────────────────
-    //  Rebuild table ✅ >> instead of star, green rank colors
+    //  Rebuild table
     // ─────────────────────────────────────────────────────────
     private void refreshLeaderboard() {
         List<LeaderboardEntry> all = new ArrayList<>(aiTraders);
@@ -291,8 +265,8 @@ public class LeaderboardPanel extends JPanel {
         for (int i = 0; i < all.size(); i++) {
             LeaderboardEntry entry = all.get(i);
             String name = entry.isHuman()
-                    ? ">>  " + entry.getName() + "  (You)"
-                    : "    " + entry.getName();
+                    ? entry.getName() + " (you)"
+                    : entry.getName();
 
             tableModel.addRow(new Object[]{
                 String.valueOf(i + 1),
@@ -305,7 +279,7 @@ public class LeaderboardPanel extends JPanel {
 
         // Footer update
         int rank = humanEntry.getRank(all);
-        rankLabel.setText("#" + rank);
+        rankLabel.setText(String.valueOf(rank));
         rankLabel.setForeground(rank == 1
                 ? MainFrame.ACCENT_GREEN
                 : MainFrame.ACCENT_GREEN_DIM);
